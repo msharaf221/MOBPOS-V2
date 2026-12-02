@@ -28,7 +28,7 @@ interface MobposUpdateCheckResponse {
 
 interface MobposBridge {
   isDesktop?: boolean;
-  printSilent?: () => Promise<boolean>;
+  printReceipt?: () => Promise<'ok' | 'cancelled' | 'error'>;
   toggleKiosk?: () => Promise<boolean>;
   checkUpdates?: () => Promise<MobposUpdateCheckResponse>;
   getAppVersion?: () => Promise<string>;
