@@ -10,10 +10,11 @@ contextBridge.exposeInMainWorld('mobpos', {
   isDesktop: true,
 
   /**
-   * طباعة صامتة مباشرة (بدون نافذة الطباعة) — للطابعات الحرارية.
-   * ترجع Promise<boolean> بالنجاح.
+   * طباعة الإيصال عبر نافذة طباعة النظام — الكاشير يختار الطابعة.
+   * ترجع 'ok' عند الطباعة، 'cancelled' عند إغلاق النافذة بدون طباعة،
+   * 'error' عند الفشل (عندها تُستخدم طباعة المتصفح كبديل).
    */
-  printSilent: () => ipcRenderer.invoke('mobpos:print-silent'),
+  printReceipt: () => ipcRenderer.invoke('mobpos:print-receipt'),
 
   /**
    * طباعة تقرير HTML كامل عبر نافذة مخفية.

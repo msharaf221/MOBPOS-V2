@@ -18,13 +18,14 @@ export function isDesktop(): boolean {
 
 /**
  * اطبع الإيصال:
- * - داخل الـ EXE: طباعة صامتة مباشرة للطابعة الافتراضية (بدون نافذة)
+ * - داخل الـ EXE: نافذة طباعة النظام العادية لاختيار الطابعة
+ *   (إلغاء الكاشير للنافذة يُحترم ولا يعيد فتحها)
  * - في المتصفح: نافذة الطباعة العادية
  */
 export async function printReceipt(): Promise<void> {
-  if (window.mobpos?.printSilent) {
-    const ok = await window.mobpos.printSilent();
-    if (ok) return;
+  if (window.mobpos?.printReceipt) {
+    const result = await window.mobpos.printReceipt();
+    if (result === 'ok' || result === 'cancelled') return;
   }
   window.print();
 }

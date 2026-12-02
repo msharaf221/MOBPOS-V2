@@ -356,13 +356,20 @@ function createWindow() {
 
 // ===== IPC handlers =====
 function setupIpc() {
-  // طباعة صامتة مباشرة للطابعة الافتراضية (حرارية 80mm عادةً) — للإيصالات
-  ipcMain.handle('mobpos:print-silent', async () => {
-    if (!mainWindow) return false;
+  // طباعة الإيصال عبر نافذة طباعة النظام — الكاشير يختار الطابعة بنفسه.
+  // الطباعة الصامتة للطابعة الافتراضية كانت تحفظ الفاتورة كملف على الجهاز
+  // لو الطابعة الافتراضية «Microsoft Print to PDF» بدل ما تطبعها.
+  // يرجع: 'ok' (تمت الطباعة) | 'cancelled' (المستخدم أغلق النافذة) | 'error' (فشل)
+  ipcMain.handle('mobpos:print-receipt', async () => {
+    if (!mainWindow) return 'error';
     return new Promise((resolve) => {
       mainWindow.webContents.print(
-        { silent: true, printBackground: true, margins: 0 },
-        (success, reason) => resolve(!!success || reason === undefined)
+        { silent: false, printBackground: true, margins: 0 },
+        (success, reason) => {
+          if (success) return resolve('ok');
+          if (/cancel/i.test(String(reason || ''))) return resolve('cancelled');
+          resolve('error');
+        }
       );
     });
   });
