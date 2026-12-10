@@ -28,6 +28,9 @@ test('production renderer on the actual Electron 22 engine', async () => {
     page.on('pageerror', error => errors.push(error.message));
     await page.getByRole('button', { name: 'تفعيل', exact: true }).waitFor();
     assert.equal(await page.evaluate(() => window.mobpos.isDesktop), true, 'Real sandboxed preload must work');
+    // Receipt printing bridge: system print dialog, no silent default-printer path
+    assert.equal(await page.evaluate(() => typeof window.mobpos.printReceipt), 'function', 'Receipt print bridge must be exposed');
+    assert.equal(await page.evaluate(() => window.mobpos.printSilent), undefined, 'Silent receipt printing must be gone');
     assert.equal(await page.evaluate(() => document.querySelector('.mobpos-splash')), null);
     await page.evaluate(() => {
       const samples = ['bg-blue-600', 'bg-blue-500/20', 'bg-gradient-to-b from-blue-900 to-blue-800', 'blur-3xl bg-blue-500', 'shadow-lg', 'focus:outline-hidden'];
