@@ -145,9 +145,10 @@ test('formatFriendlyErrorMessage translates technical Supabase/PostgREST errors 
   const codeErr = syncEngine.formatFriendlyErrorMessage('error 42P01: undefined table');
   assert.ok(codeErr.includes('جداول المزامنة غير موجودة'), '42P01 must trigger missing tables message');
 
-  // RLS error
+  // RLS error: with tenant isolation on, a refusal means this device is missing
+  // the store secret (or has a different one), not that permissions need opening.
   const rlsErr = syncEngine.formatFriendlyErrorMessage('new row violates row-level security policy for table "mobpos_records"');
-  assert.ok(rlsErr.includes('صلاحيات المزامنة مقيدة'), 'Must notify user about RLS policies');
+  assert.ok(rlsErr.includes('سر المتجر'), 'Must point the owner at the tenant secret');
 
   // Network / fetch error
   const fetchErr = syncEngine.formatFriendlyErrorMessage('TypeError: Failed to fetch');

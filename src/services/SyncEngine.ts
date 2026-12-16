@@ -466,7 +466,9 @@ class SyncEngine {
       return 'جداول المزامنة غير موجودة في قاعدة بيانات Supabase. اضغط على أيقونة الإعدادات وانسخ كود SQL لتشغيله في Supabase SQL Editor.';
     }
     if (lower.includes('row-level security') || lower.includes('rls') || lower.includes('permission denied')) {
-      return 'صلاحيات المزامنة مقيدة (RLS). يُرجى تشغيل كود SQL المحدث من الإعدادات لفتح الصلاحيات.';
+      // المتجر المحمي بسر: الرفض هنا معناه إن السر على هذا الجهاز ناقص أو مختلف
+      // عن السر المسجَّل على السيرفر — مش معناه إن الصلاحيات مقفولة.
+      return 'المزامنة مرفوضة: سر المتجر (Tenant Secret) على هذا الجهاز ناقص أو غير مطابق. افتح الإعدادات ← المزامنة السحابية وأدخل نفس السر المسجَّل لهذا المتجر.';
     }
     if (lower.includes('failed to fetch') || lower.includes('networkerror') || lower.includes('econnrefused') || lower.includes('abort')) {
       return 'تعذر الاتصال بخادم Supabase. تحقق من اتصال الإنترنت أو صحة الرابط.';
@@ -1119,6 +1121,11 @@ class SyncEngine {
     if (!this.supabase || !this.state.isOnline || !this.config.autoSyncEnabled || !this.isLicenseValid()) {
       return;
     }
+
+    // ملاحظة: فحص RLS في Realtime يعمل بصلاحية الجلسة (JWT) فقط، ولا يرى رأس
+    // x-tenant-secret. لذلك المتجر المفروض عليه سر لا تصله أي أحداث لحظية هنا،
+    // والمزامنة تعتمد على سحب catch-up كل 15 ثانية من نبض الخلفية (init()).
+    // الرفع من هذا الجهاز فوري كما هو (outbox + triggerDrain).
 
     const tenantId = this.state.tenantId;
     if (this.channel) {

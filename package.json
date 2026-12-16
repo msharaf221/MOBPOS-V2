@@ -35,7 +35,9 @@
     "mobile:preview": "npm --prefix mobile run preview",
     "build:win7": "vite build --mode win7 --outDir dist-win7",
     "verify:win7": "node scripts/verify-win7-build.cjs",
-    "test:win7": "node --test tests/e2e/win7-renderer.test.cjs"
+    "test:win7": "node --test tests/e2e/win7-renderer.test.cjs",
+    "test:rls": "node --test tests/rls/tenant-isolation.test.mjs",
+    "gen:schema-ts": "node scripts/gen-supabase-schema-ts.mjs"
   },
   "dependencies": {
     "@fontsource/cairo": "^5.3.0",
